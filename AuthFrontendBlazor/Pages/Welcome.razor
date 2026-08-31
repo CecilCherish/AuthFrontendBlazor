@@ -1,0 +1,18 @@
+﻿@page "/welcome"
+@inject NavigationManager NavManager
+
+<PageTitle>Welcome</PageTitle>
+
+<div style="text-align: center; margin-top: 100px;">
+    <h1 style="color: green; font-size: 50px;">Welcome!</h1>
+    <p>Anda telah berhasil masuk ke dalam sistem.</p>
+
+    <button @onclick="Logout" class="btn btn-danger" style="margin-top: 20px;">Logout</button>
+</div>
+
+@code {
+    private void Logout()
+    {
+        NavManager.NavigateTo("/");
+    }
+}

@@ -1,0 +1,61 @@
+﻿@page "/"
+@using AuthFrontendBlazor.Models
+@inject HttpClient Http
+@inject NavigationManager NavManager
+
+<PageTitle>Login</PageTitle>
+
+<div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; border-radius: 10px;">
+    <h3 style="text-align:center;">Login</h3>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div style="color: red; margin-bottom: 15px; text-align:center;">@errorMessage</div>
+    }
+
+    <div style="margin-bottom: 15px;">
+        <label>Username:</label>
+        <input type="text" @bind="user.Username" class="form-control" />
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Password:</label>
+        <input type="password" @bind="user.Password" class="form-control" />
+    </div>
+
+    <button @onclick="HandleLogin" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Login</button>
+    <button @onclick="GoToRegister" class="btn btn-secondary" style="width: 100%;">Register</button>
+</div>
+
+@code {
+    private UserModel user = new UserModel();
+    private string errorMessage = "";
+    private int loginFailedCount = 0;
+
+    private async Task HandleLogin()
+    {
+        errorMessage = ""; // buat reset pesan error
+        
+        var response = await Http.PostAsJsonAsync("api/auth/login", user);
+
+        if (response.IsSuccessStatusCode)
+        {
+            NavManager.NavigateTo("/welcome");
+        }
+        else
+        {
+            loginFailedCount++;
+            errorMessage = $"Gagal login. (Gagal {loginFailedCount}/3)";
+
+            if (loginFailedCount >= 3)
+            {
+                NavManager.NavigateTo("/lockscreen");
+            }
+        }
+    }
+
+    private void GoToRegister()
+    {
+        NavManager.NavigateTo("/register");
+    }
+}

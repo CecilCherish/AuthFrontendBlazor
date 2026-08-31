@@ -1,0 +1,60 @@
+﻿@page "/register"
+@using AuthFrontendBlazor.Models
+@inject HttpClient Http
+@inject NavigationManager NavManager
+
+<PageTitle>Register</PageTitle>
+
+<div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; border-radius: 10px;">
+    <h3 style="text-align:center;">Register</h3>
+
+    @if (!string.IsNullOrEmpty(notification))
+    {
+        <div style="color: @(isSuccess ? "green" : "red"); margin-bottom: 15px; text-align:center;">
+            @notification
+        </div>
+    }
+
+    <div style="margin-bottom: 15px;">
+        <label>Username:</label>
+        <input type="text" @bind="user.Username" class="form-control" />
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>Password:</label>
+        <input type="password" @bind="user.Password" class="form-control" />
+    </div>
+
+    <button @onclick="HandleRegister" class="btn btn-success" style="width: 100%; margin-bottom: 10px;">Submit Register</button>
+    <button @onclick="GoToLogin" class="btn btn-secondary" style="width: 100%;">Back to Login</button>
+</div>
+
+@code {
+    private UserModel user = new UserModel();
+    private string notification = "";
+    private bool isSuccess = false;
+
+    private async Task HandleRegister()
+    {
+        notification = ""; // buat reset notifikasi
+
+        var response = await Http.PostAsJsonAsync("api/auth/register", user);
+
+        if (response.IsSuccessStatusCode)
+        {
+            isSuccess = true;
+            notification = "Notification success to register. Silakan kembali ke halaman Login.";
+            user = new UserModel(); 
+        }
+        else
+        {
+            isSuccess = false;
+            notification = await response.Content.ReadAsStringAsync();
+        }
+    }
+
+    private void GoToLogin()
+    {
+        NavManager.NavigateTo("/");
+    }
+}
